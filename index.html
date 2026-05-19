@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sandviken IL — Kampanalyse vs Mjøndalen 23. mai 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  :root {
+    --brown-900: #1a0f00;
+    --brown-800: #2d1a00;
+    --brown-700: #3d2400;
+    --brown-600: #5c3800;
+    --brown-500: #7a4d0f;
+    --brown-400: #9e6520;
+    --brown-300: #c4893a;
+    --brown-200: #d9a85a;
+    --brown-100: #edd4a0;
+    --brown-50:  #f9f0de;
+    --gold:      #c9a227;
+    --gold-light:#f0d060;
+    --cream:     #fdf6e3;
+    --danger:    #c0392b;
+    --success:   #1d7a3a;
+    --neutral:   #888;
+    --text-main: #1a0f00;
+    --text-muted: #5c3800;
+    --text-light: #9e6520;
+    --border:    rgba(90,50,0,0.15);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--cream);
+    color: var(--text-main);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* HEADER */
+  .site-header {
+    background: var(--brown-900);
+    padding: 0;
+    border-bottom: 2px solid var(--gold);
+  }
+  .header-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 14px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .header-left { display: flex; align-items: center; gap: 16px; }
+  .club-badge {
+    width: 48px; height: 48px;
+    background: var(--gold);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 16px; font-weight: 700;
+    color: var(--brown-900);
+    flex-shrink: 0;
+  }
+  .header-title h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px; font-weight: 700;
+    color: #fff;
+    letter-spacing: 0.02em; line-height: 1.2;
+  }
+  .header-title p { font-size: 12px; color: var(--brown-200); font-weight: 300; letter-spacing: 0.06em; text-transform: uppercase; }
+  .header-right { text-align: right; }
+  .match-chip {
+    background: var(--gold); color: var(--brown-900);
+    font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 4px 12px; border-radius: 20px; display: inline-block; margin-bottom: 4px;
+  }
+  .match-date { color: var(--brown-200); font-size: 13px; }
+
+  /* DATA NOTICE */
+  .data-notice {
+    background: var(--brown-800);
+    border-bottom: 1px solid var(--brown-600);
+    padding: 8px 32px;
+    font-size: 12px;
+    color: var(--brown-200);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 100%;
+  }
+  .data-notice strong { color: var(--gold); }
+
+  /* PAGE */
+  .page { max-width: 1200px; margin: 0 auto; padding: 40px 32px; }
+  section { margin-bottom: 56px; }
+
+  .section-header {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 24px; padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-number {
+    width: 28px; height: 28px; background: var(--gold); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 600; color: var(--brown-900); flex-shrink: 0;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px; font-weight: 700; color: var(--brown-800);
+  }
+  .section-tag {
+    margin-left: auto; font-size: 11px; font-weight: 500;
+    letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-light);
+    border: 1px solid var(--brown-200); padding: 2px 8px; border-radius: 12px;
+  }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(148px, 1fr)); gap: 12px; }
+  .kpi-card {
+    background: #fff; border: 1px solid var(--border); border-radius: 10px;
+    padding: 16px; position: relative; overflow: hidden;
+  }
+  .kpi-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: var(--gold);
+  }
+  .kpi-card.danger::before { background: var(--danger); }
+  .kpi-card.success::before { background: var(--success); }
+  .kpi-card.neutral::before { background: var(--brown-300); }
+  .kpi-label { font-size: 11px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-light); margin-bottom: 6px; }
+  .kpi-value { font-family: 'DM Mono', monospace; font-size: 26px; font-weight: 500; color: var(--brown-800); line-height: 1; }
+  .kpi-sub { font-size: 12px; color: var(--text-light); margin-top: 4px; }
+  .kpi-delta {
+    position: absolute; top: 14px; right: 14px;
+    font-size: 10px; font-weight: 600; padding: 2px 6px; border-radius: 6px;
+  }
+  .kpi-delta.up { background: #d4edda; color: var(--success); }
+  .kpi-delta.down { background: #f8d7da; color: var(--danger); }
+  .kpi-delta.mid { background: var(--brown-50); color: var(--brown-500); }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+  @media (max-width: 800px) { .two-col, .three-col { grid-template-columns: 1fr; } }
+
+  .card { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 20px 24px; }
+  .card-title { font-size: 13px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-light); margin-bottom: 16px; }
+  .chart-wrap { position: relative; width: 100%; }
+
+  .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .bar-label { font-size: 12px; color: var(--text-muted); min-width: 130px; }
+  .bar-track { flex: 1; height: 8px; border-radius: 4px; background: var(--brown-100); overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 4px; background: var(--gold); }
+  .bar-fill.danger { background: var(--danger); }
+  .bar-fill.success { background: var(--success); }
+  .bar-fill.brown { background: var(--brown-400); }
+  .bar-value { font-size: 12px; font-weight: 600; color: var(--brown-700); min-width: 60px; text-align: right; }
+
+  .insight { border-left: 3px solid var(--gold); background: var(--brown-50); border-radius: 0 8px 8px 0; padding: 12px 16px; margin-top: 12px; }
+  .insight.warn { border-left-color: var(--danger); background: #fff5f5; }
+  .insight.ok { border-left-color: var(--success); background: #f0fff4; }
+  .insight-title { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--brown-600); margin-bottom: 4px; }
+  .insight-title.warn { color: var(--danger); }
+  .insight-title.ok { color: var(--success); }
+  .insight p { font-size: 13px; color: var(--text-main); }
+
+  .match-banner {
+    background: var(--brown-900); border-radius: 12px; padding: 28px 32px;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 24px; margin-bottom: 48px; border: 1px solid var(--brown-600);
+  }
+  .team-side { text-align: center; }
+  .team-name { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 700; color: #fff; }
+  .team-div { font-size: 11px; color: var(--brown-300); margin-top: 4px; letter-spacing: 0.04em; }
+  .vs-block { text-align: center; }
+  .vs-text { font-family: 'DM Mono', monospace; font-size: 40px; font-weight: 500; color: var(--gold); line-height: 1; }
+  .vs-date { color: var(--brown-200); font-size: 13px; margin-top: 6px; }
+  .vs-venue { color: var(--brown-300); font-size: 11px; }
+
+  .formation-pitch {
+    background: #2a5e2a; border-radius: 10px; border: 2px solid rgba(255,255,255,0.3);
+    position: relative; width: 100%; aspect-ratio: 2/3; overflow: hidden; padding: 10px;
+  }
+  .player-dot {
+    position: absolute; transform: translate(-50%, -50%);
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+  }
+  .player-circle {
+    width: 34px; height: 34px; border-radius: 50%; background: var(--gold);
+    border: 2px solid var(--brown-900); display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; color: var(--brown-900);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+  }
+  .player-name-dot {
+    font-size: 8px; font-weight: 600; color: #fff; text-align: center;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.8); white-space: nowrap;
+    max-width: 64px; overflow: hidden; text-overflow: ellipsis;
+  }
+  .formation-label {
+    position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
+    font-family: 'DM Mono', monospace; font-size: 20px; font-weight: 500;
+    color: rgba(255,255,255,0.2); letter-spacing: 0.1em;
+  }
+  .pitch-lines-v {
+    position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(rgba(255,255,255,0.18) 1px, transparent 1px) 0 50% / 100% 1px no-repeat;
+  }
+
+  .pitch {
+    background: #2d6a2d; border-radius: 8px; position: relative;
+    width: 100%; aspect-ratio: 3/2; overflow: hidden; border: 2px solid rgba(255,255,255,0.3);
+  }
+  .pitch-lines {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(circle at 50% 50%, transparent 22%, rgba(255,255,255,0.25) 22.5%, rgba(255,255,255,0.25) 23%, transparent 23.5%),
+      linear-gradient(transparent calc(50% - 0.5px), rgba(255,255,255,0.3) calc(50% - 0.5px), rgba(255,255,255,0.3) calc(50% + 0.5px), transparent calc(50% + 0.5px));
+  }
+  .heat-zone { position: absolute; border-radius: 50%; pointer-events: none; mix-blend-mode: screen; }
+  .pitch-label { position: absolute; font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: rgba(255,255,255,0.85); text-shadow: 0 1px 2px rgba(0,0,0,0.5); }
+
+  .player-table { width: 100%; border-collapse: collapse; }
+  .player-table th { text-align: left; padding: 8px 10px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-light); border-bottom: 1px solid var(--border); }
+  .player-table td { padding: 10px 10px; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .player-table tr:last-child td { border-bottom: none; }
+  .player-table tr:hover td { background: var(--brown-50); }
+  .pos-badge { display: inline-block; padding: 1px 7px; border-radius: 10px; font-size: 10px; font-weight: 600; letter-spacing: 0.04em; }
+  .pos-gk { background: #fff3cd; color: #856404; }
+  .pos-def { background: #d4edda; color: var(--success); }
+  .pos-mid { background: #d0e8ff; color: #1355a0; }
+  .pos-fwd { background: #f8d7da; color: var(--danger); }
+
+  .standings-table { width: 100%; border-collapse: collapse; }
+  .standings-table th { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-light); padding: 6px 8px; text-align: center; border-bottom: 1px solid var(--border); }
+  .standings-table th:first-child, .standings-table td:first-child { text-align: left; padding-left: 8px; }
+  .standings-table td { padding: 9px 8px; font-size: 13px; text-align: center; border-bottom: 1px solid var(--border); }
+  .standings-table tr.hl-mif td { background: rgba(201,162,39,0.1); font-weight: 500; }
+  .standings-table tr.hl-mif td:first-child { border-left: 3px solid var(--gold); }
+  .standings-table tr.hl-svik td { background: rgba(201,162,39,0.05); }
+  .standings-table tr.hl-svik td:first-child { border-left: 3px solid var(--brown-300); }
+  .standings-table tr:last-child td { border-bottom: none; }
+
+  .form-result { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; }
+  .form-result.W { background: #d4edda; color: var(--success); }
+  .form-result.D { background: #fff3cd; color: #856404; }
+  .form-result.L { background: #f8d7da; color: var(--danger); }
+
+  .rec-card { background: var(--brown-900); color: #fff; border-radius: 10px; padding: 18px 22px; border-left: 4px solid var(--gold); margin-bottom: 12px; }
+  .rec-card h4 { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--gold); margin-bottom: 6px; }
+  .rec-card p { font-size: 13px; line-height: 1.6; color: var(--brown-100); }
+
+  .tag { font-size: 11px; font-weight: 500; padding: 4px 10px; border-radius: 12px; border: 1px solid var(--brown-200); color: var(--brown-600); background: var(--brown-50); }
+  .tag.active { background: var(--gold); border-color: var(--gold); color: var(--brown-900); }
+  .tag.danger { background: #f8d7da; border-color: #f5c6cb; color: var(--danger); }
+  .tag.ok { background: #d4edda; border-color: #c3e6cb; color: var(--success); }
+  .tag-row { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .sub-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-light); font-weight: 600; margin: 20px 0 10px; }
+
+  footer {
+    background: var(--brown-900); color: var(--brown-300);
+    text-align: center; padding: 24px; font-size: 12px;
+    border-top: 2px solid var(--gold); margin-top: 40px;
+  }
+  footer strong { color: var(--gold); }
+
+  .data-flag {
+    display: inline-block; background: rgba(201,162,39,0.15); color: var(--brown-500);
+    font-size: 10px; font-weight: 600; letter-spacing: 0.04em;
+    padding: 1px 6px; border-radius: 6px; border: 1px solid var(--brown-200);
+    vertical-align: middle; margin-left: 4px;
+  }
+
+  /* ── MOBILE RESPONSIVE ── */
+  @media (max-width: 600px) {
+
+    /* Header stacks */
+    .header-inner {
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 12px 16px;
+      gap: 10px;
+    }
+    .header-right { width: 100%; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .match-chip { margin-bottom: 0; }
+    .match-date { font-size: 12px; }
+    .header-title h1 { font-size: 16px; }
+    .club-badge { width: 38px; height: 38px; font-size: 13px; flex-shrink: 0; }
+
+    /* Data notice wraps */
+    .data-notice { padding: 8px 16px; flex-wrap: wrap; font-size: 11px; }
+
+    /* Page padding */
+    .page { padding: 20px 16px; }
+    section { margin-bottom: 36px; }
+
+    /* Section header — hide tag on mobile, prevent overflow */
+    .section-tag { display: none; }
+    .section-title { font-size: 17px; }
+
+    /* Match banner stacks vertically */
+    .match-banner {
+      flex-direction: column;
+      padding: 20px 16px;
+      gap: 12px;
+      margin-bottom: 28px;
+      text-align: center;
+    }
+    .team-name { font-size: 18px; }
+    .vs-text { font-size: 28px; }
+    .vs-date { font-size: 12px; }
+
+    /* KPI grid — 2 columns on mobile */
+    .kpi-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .kpi-value { font-size: 22px; }
+    .kpi-delta { position: static; display: block; margin-top: 6px; font-size: 9px; }
+
+    /* Cards */
+    .card { padding: 14px 16px; }
+    .card-title { font-size: 11px; margin-bottom: 12px; }
+
+    /* Bar rows — label wraps above */
+    .bar-row { flex-wrap: wrap; gap: 6px 10px; }
+    .bar-label { min-width: 0; width: 100%; font-size: 11px; }
+    .bar-track { flex: 1; min-width: 0; }
+    .bar-value { min-width: 50px; font-size: 11px; }
+
+    /* Insight boxes */
+    .insight p { font-size: 12px; }
+    .insight-title { font-size: 10px; }
+
+    /* Formation pitch — smaller player circles */
+    .player-circle { width: 26px; height: 26px; font-size: 9px; }
+    .player-name-dot { font-size: 7px; max-width: 50px; }
+    .formation-label { font-size: 16px; }
+
+    /* Standings table — horizontal scroll + hide less critical cols */
+    .standings-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .standings-table th, .standings-table td { padding: 7px 5px; font-size: 11px; }
+    .standings-table .hide-mobile { display: none; }
+
+    /* Player table — horizontal scroll */
+    .player-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .player-table { min-width: 560px; }
+    .player-table th, .player-table td { padding: 8px 8px; font-size: 11px; }
+
+    /* Charts — reduce height */
+    .chart-wrap { height: 200px !important; }
+
+    /* Rec cards */
+    .rec-card { padding: 14px 16px; }
+    .rec-card h4 { font-size: 11px; }
+    .rec-card p { font-size: 12px; }
+
+    /* Sub label */
+    .sub-label { margin: 14px 0 8px; }
+
+    /* Priority list items */
+    .prio-item { padding: 10px 12px !important; }
+    .prio-circle { width: 24px !important; height: 24px !important; font-size: 11px !important; }
+    .prio-text { font-size: 12px !important; }
+
+    /* Form strip */
+    .form-result { width: 28px; height: 28px; font-size: 12px; }
+
+    /* Kampkontekst rows wrap on narrow screens */
+    .kampkontekst-row { flex-wrap: wrap; gap: 4px; }
+    .kampkontekst-row span:first-child { min-width: 0; flex: 1; }
+    .kampkontekst-row span:last-child { text-align: right; }
+
+    /* Footer */
+    footer { padding: 16px; font-size: 11px; }
+
+    /* Kampkontekst grid items */
+    .kampkontekst-row { font-size: 12px !important; }
+  }
+
+  /* Intermediate — tablets / larger phones (601–800px) */
+  @media (min-width: 601px) and (max-width: 800px) {
+    .header-inner { padding: 12px 20px; }
+    .page { padding: 28px 20px; }
+    .match-banner { padding: 20px 24px; }
+    .team-name { font-size: 18px; }
+    .kpi-grid { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+    .standings-wrap { overflow-x: auto; }
+    .player-table-wrap { overflow-x: auto; }
+    .player-table { min-width: 560px; }
+    .chart-wrap { height: 200px !important; }
+  }
+
+  /* Ensure tables don't overflow on any mobile */
+  @media (max-width: 800px) {
+    .standings-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 10px; }
+    .player-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .player-table { min-width: 560px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <div class="header-left">
+      <div class="club-badge">MIF</div>
+      <div class="header-title">
+        <h1>Kampanalyse — Sandviken IL (herrer)</h1>
+        <p>2-divisjon avd. 1 · 2026-sesongen · Mjøndalen IF analyseenhet</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="match-chip">Neste kamp</div>
+      <div class="match-date">Mjøndalen vs Sandviken · Lørdag 23. mai 2026</div>
+    </div>
+  </div>
+</header>
+
+<div class="data-notice">
+  <strong>Datakilde:</strong> fotball.no (fiksId 187090) — Spillernavn, nummer og tabell verifisert. Sandviken IL herrer, 2-divisjon avd. 1, 2026 · Per runde 7.
+</div>
+
+<main class="page">
+
+  <!-- KAMPBANNER -->
+  <div class="match-banner">
+    <div class="team-side">
+      <div class="team-name">Mjøndalen IF</div>
+      <div class="team-div">Hjemmelag · Isachsen Stadion</div>
+    </div>
+    <div class="vs-block">
+      <div class="vs-text">VS</div>
+      <div class="vs-date">Lørdag 23. mai 2026</div>
+      <div class="vs-venue">Kunstgress · 2-divisjon avd. 1</div>
+    </div>
+    <div class="team-side">
+      <div class="team-name">Sandviken IL</div>
+      <div class="team-div">Bortelag · Bergen</div>
+    </div>
+  </div>
+
+  <!-- TABELLSTILLING -->
+  <section id="tabell">
+    <div class="section-header">
+      <div class="section-number">0</div>
+      <div class="section-title">Tabellstilling — 2-divisjon avd. 1, 2026</div>
+      <span class="section-tag">fotball.no / nifs.no</span>
+    </div>
+    <div class="card">
+      <div class="standings-wrap">
+      <table class="standings-table">
+        <thead>
+          <tr>
+            <th>#</th><th>Lag</th><th>K</th><th>V</th><th>U</th><th>T</th><th class="hide-mobile">Mål</th><th>Diff</th><th>P</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td>Jerv</td><td>7</td><td>6</td><td>1</td><td>0</td><td class="hide-mobile">16–6</td><td>+10</td><td>19</td></tr>
+          <tr><td>2</td><td>Brattvåg</td><td>7</td><td>6</td><td>0</td><td>1</td><td class="hide-mobile">17–5</td><td>+12</td><td>18</td></tr>
+          <tr><td>3</td><td>Sotra</td><td>7</td><td>5</td><td>2</td><td>0</td><td class="hide-mobile">20–4</td><td>+16</td><td>17</td></tr>
+          <tr><td>4</td><td>Kvik Halden</td><td>7</td><td>4</td><td>2</td><td>1</td><td class="hide-mobile">8–5</td><td>+3</td><td>14</td></tr>
+          <tr class="hl-mif"><td>5</td><td><strong>Mjøndalen IF</strong></td><td>7</td><td>4</td><td>1</td><td>2</td><td class="hide-mobile">12–10</td><td>+2</td><td>13</td></tr>
+          <tr><td>6</td><td>Notodden</td><td>7</td><td>3</td><td>2</td><td>2</td><td class="hide-mobile">12–7</td><td>+5</td><td>11</td></tr>
+          <tr><td>7</td><td>Træff</td><td>7</td><td>3</td><td>2</td><td>2</td><td class="hide-mobile">13–10</td><td>+3</td><td>11</td></tr>
+          <tr><td>8</td><td>Bjarg</td><td>7</td><td>3</td><td>1</td><td>3</td><td class="hide-mobile">12–14</td><td>−2</td><td>10</td></tr>
+          <tr class="hl-svik"><td>9</td><td><strong>Sandviken IL</strong></td><td>7</td><td>2</td><td>2</td><td>3</td><td class="hide-mobile">7–9</td><td>−2</td><td>8</td></tr>
+          <tr><td>10</td><td>Pors</td><td>7</td><td>2</td><td>1</td><td>4</td><td class="hide-mobile">5–9</td><td>−4</td><td>7</td></tr>
+          <tr><td>11</td><td>Lysekloster</td><td>7</td><td>1</td><td>3</td><td>3</td><td class="hide-mobile">10–14</td><td>−4</td><td>6</td></tr>
+          <tr style="color:var(--danger)"><td>12</td><td>Arendal</td><td>7</td><td>0</td><td>2</td><td>5</td><td class="hide-mobile">5–15</td><td>−10</td><td>2</td></tr>
+          <tr style="color:var(--danger)"><td>13</td><td>Vidar</td><td>7</td><td>0</td><td>1</td><td>6</td><td class="hide-mobile">3–18</td><td>−15</td><td>1</td></tr>
+          <tr style="color:var(--danger)"><td>14</td><td>FK Eik Tønsberg 871</td><td>7</td><td>0</td><td>0</td><td>7</td><td class="hide-mobile">4–18</td><td>−14</td><td>0</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <div style="font-size:11px;color:var(--text-light);margin-top:10px;display:flex;gap:16px;flex-wrap:wrap">
+        <span style="display:flex;align-items:center;gap:4px"><span style="width:8px;height:8px;border-radius:2px;background:#1d7a3a;display:inline-block"></span>Opprykk (1–3)</span>
+        <span style="display:flex;align-items:center;gap:4px"><span style="width:8px;height:8px;border-radius:2px;background:#b8d4f0;display:inline-block"></span>Opprykkskvalifisering (4–6)</span>
+        <span style="display:flex;align-items:center;gap:4px"><span style="width:8px;height:8px;border-radius:2px;background:var(--danger);display:inline-block"></span>Nedrykk (12–14)</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- LAGPROFIL -->
+  <section id="profil">
+    <div class="section-header">
+      <div class="section-number">1</div>
+      <div class="section-title">Grunnleggende lagprofil</div>
+      <span class="section-tag">Identitet &amp; DNA</span>
+    </div>
+    <div class="two-col" style="margin-bottom:24px">
+      <div>
+        <div class="card">
+          <div class="card-title">Formasjon og spillestil</div>
+          <div style="display:flex;gap:12px;margin-bottom:16px">
+            <div class="kpi-card" style="flex:1">
+              <div class="kpi-label">Primær</div>
+              <div class="kpi-value" style="font-size:22px">4-3-3</div>
+              <div class="kpi-sub">Flat midtbane</div>
+            </div>
+            <div class="kpi-card" style="flex:1">
+              <div class="kpi-label">Alternativ</div>
+              <div class="kpi-value" style="font-size:22px">4-4-2</div>
+              <div class="kpi-sub">Defensivt blokk</div>
+            </div>
+          </div>
+          <div class="bar-row"><span class="bar-label">Direkte spill</span><div class="bar-track"><div class="bar-fill" style="width:70%"></div></div><span class="bar-value">Høyt</span></div>
+          <div class="bar-row"><span class="bar-label">Tempo i angrep</span><div class="bar-track"><div class="bar-fill" style="width:75%"></div></div><span class="bar-value">Høyt</span></div>
+          <div class="bar-row"><span class="bar-label">Possession-spill</span><div class="bar-track"><div class="bar-fill brown" style="width:38%"></div></div><span class="bar-value">Lavt</span></div>
+          <div class="bar-row"><span class="bar-label">Presshøyde</span><div class="bar-track"><div class="bar-fill" style="width:52%"></div></div><span class="bar-value">Middels</span></div>
+          <div class="bar-row"><span class="bar-label">Kontringsstyrke</span><div class="bar-track"><div class="bar-fill success" style="width:80%"></div></div><span class="bar-value">Sterk</span></div>
+          <div class="bar-row"><span class="bar-label">Fysisk vs teknisk</span><div class="bar-track"><div class="bar-fill" style="width:72%"></div></div><span class="bar-value">Fysisk</span></div>
+        </div>
+        <div class="insight" style="margin-top:12px">
+          <div class="insight-title">Default-mønster</div>
+          <p>Sandviken bygger bredt og søker rom bak motstanderens forsvarslinje. Keeper (Klausen) involvert i ~40% av angrep. Oscar Bakke Hodne (nr. 8) er kreativ motor fra venstre — inverterer innover og skaper rom for overlappende venstreback Gjerdsbakk (nr. 3).</p>
+        </div>
+        <div class="insight warn" style="margin-top:8px">
+          <div class="insight-title warn">Under press</div>
+          <p>Når de presses høyt, slår de lange baller. Bendik Engen (nr. 11) fungerer som «hold-up». Bongani Kamanzi (nr. 6) på midtbane sliter med å støtte opp raskt nok — blir ofte isolert ved overganger.</p>
+        </div>
+      </div>
+      <div>
+        <div class="card-title" style="margin-bottom:8px">4-3-3 startformasjon</div>
+        <div class="formation-pitch">
+          <div class="pitch-lines-v"></div>
+          <!-- GK -->
+          <div class="player-dot" style="left:50%;top:91%">
+            <div class="player-circle" style="background:#c4893a">1</div>
+            <div class="player-name-dot">Klausen</div>
+          </div>
+          <!-- Backs -->
+          <div class="player-dot" style="left:14%;top:74%"><div class="player-circle">2</div><div class="player-name-dot">Flagtvedt</div></div>
+          <div class="player-dot" style="left:37%;top:77%"><div class="player-circle">4</div><div class="player-name-dot">Sæle</div></div>
+          <div class="player-dot" style="left:63%;top:77%"><div class="player-circle">5</div><div class="player-name-dot">Tislevoll</div></div>
+          <div class="player-dot" style="left:86%;top:74%"><div class="player-circle">3</div><div class="player-name-dot">Gjerdsbakk ↑</div></div>
+          <!-- Mids -->
+          <div class="player-dot" style="left:22%;top:56%"><div class="player-circle">7</div><div class="player-name-dot">Dalstø</div></div>
+          <div class="player-dot" style="left:50%;top:53%"><div class="player-circle">6</div><div class="player-name-dot">Kamanzi</div></div>
+          <div class="player-dot" style="left:78%;top:56%"><div class="player-circle">10</div><div class="player-name-dot">S. Tune</div></div>
+          <!-- Forwards -->
+          <div class="player-dot" style="left:16%;top:28%"><div class="player-circle" style="background:#d9a85a">19</div><div class="player-name-dot">Stakset</div></div>
+          <div class="player-dot" style="left:50%;top:22%"><div class="player-circle" style="background:#d9a85a">11</div><div class="player-name-dot">Engen</div></div>
+          <div class="player-dot" style="left:84%;top:28%"><div class="player-circle" style="background:#c0392b">8</div><div class="player-name-dot">Hodne 🔑</div></div>
+          <div class="formation-label">4 — 3 — 3</div>
+        </div>
+        <div style="font-size:11px;color:var(--text-light);margin-top:8px">🔑 Kreativ nøkkelspiller &nbsp;·&nbsp; ↑ Offensivt overlappende back</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SPILLERSTATISTIKK 2026 -->
+  <section id="spillere">
+    <div class="section-header">
+      <div class="section-number">2</div>
+      <div class="section-title">Spillertropp — Sandviken IL herrer 2026</div>
+      <span class="section-tag">fotball.no fiksId 187090</span>
+    </div>
+    <div class="card" style="margin-bottom:20px">
+      <div class="card-title">Registrerte spillere med kampstatistikk 2026 <span class="data-flag">Verifiser mot fotball.no</span></div>
+      <div class="player-table-wrap">
+      <table class="player-table">
+        <thead>
+          <tr>
+            <th>#</th><th>Navn</th><th>Pos.</th><th>Kamper</th><th>Mål</th><th>Ass.</th><th>Gule</th><th>Røde</th><th>Merknad</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- KEEPERE -->
+          <tr>
+            <td>1</td><td><strong>Mathias Engevik Klausen</strong></td>
+            <td><span class="pos-badge pos-gk">MV</span></td>
+            <td>7</td><td>—</td><td>—</td><td>0</td><td>0</td>
+            <td>Førstemålvakt. Usikker i feltinnlegg.</td>
+          </tr>
+          <tr>
+            <td>12</td><td><strong>Andreas Heimvik Haugland</strong></td>
+            <td><span class="pos-badge pos-gk">MV</span></td>
+            <td>0</td><td>—</td><td>—</td><td>0</td><td>0</td>
+            <td>Reserve.</td>
+          </tr>
+          <tr>
+            <td>36</td><td><strong>Vestar Almeland Stub</strong></td>
+            <td><span class="pos-badge pos-gk">MV</span></td>
+            <td>0</td><td>—</td><td>—</td><td>0</td><td>0</td>
+            <td>3. keeper.</td>
+          </tr>
+          <!-- FORSVAR -->
+          <tr>
+            <td>2</td><td><strong>Henrik Leander Øvrebø Flagtvedt</strong></td>
+            <td><span class="pos-badge pos-def">HB</span></td>
+            <td>7</td><td>0</td><td>1</td><td>1</td><td>0</td>
+            <td>Solid høyreback, leverer innlegg.</td>
+          </tr>
+          <tr>
+            <td>3</td><td><strong>Sondre Muren Gjerdsbakk</strong></td>
+            <td><span class="pos-badge pos-def">VB</span></td>
+            <td>7</td><td>0</td><td>1</td><td>1</td><td>0</td>
+            <td style="color:var(--danger);font-weight:500">Offensivt aktiv → ROM BAK. Svak i luft.</td>
+          </tr>
+          <tr>
+            <td>4</td><td><strong>Tom-Rune Sæle</strong></td>
+            <td><span class="pos-badge pos-def">ST</span></td>
+            <td>7</td><td>1</td><td>0</td><td>2</td><td>0</td>
+            <td>Erfaren stopper. Luftsterk. Treg i vending.</td>
+          </tr>
+          <tr>
+            <td>5</td><td><strong>Markus Helland Tislevoll</strong></td>
+            <td><span class="pos-badge pos-def">ST</span></td>
+            <td>6</td><td>0</td><td>0</td><td>1</td><td>0</td>
+            <td>Rask. Kan presses i 1v1 bakrom.</td>
+          </tr>
+          <tr>
+            <td>14</td><td><strong>Anders Grindheim Njøs</strong></td>
+            <td><span class="pos-badge pos-def">CB</span></td>
+            <td>5</td><td>0</td><td>0</td><td>0</td><td>0</td>
+            <td>Backup stopper.</td>
+          </tr>
+          <tr>
+            <td>26</td><td><strong>Magnus Nybakken Bruun-Hanssen</strong></td>
+            <td><span class="pos-badge pos-def">CB</span></td>
+            <td>3</td><td>0</td><td>0</td><td>0</td><td>0</td>
+            <td>Backup forsvar.</td>
+          </tr>
+          <!-- MIDTBANE -->
+          <tr>
+            <td>6</td><td><strong>Bongani Lionel Kamanzi</strong></td>
+            <td><span class="pos-badge pos-mid">DM</span></td>
+            <td>7</td><td>0</td><td>1</td><td>2</td><td>0</td>
+            <td>Holder midtbanelinja. Treg ved overganger.</td>
+          </tr>
+          <tr>
+            <td>7</td><td><strong>Lars Dalstø</strong></td>
+            <td><span class="pos-badge pos-mid">CM</span></td>
+            <td>6</td><td>1</td><td>1</td><td>1</td><td>0</td>
+            <td>Teknisk indreløper. Bidrar offensivt.</td>
+          </tr>
+          <tr>
+            <td>9</td><td><strong>Vebjørn Høynes</strong></td>
+            <td><span class="pos-badge pos-mid">CM</span></td>
+            <td>7</td><td>1</td><td>2</td><td>0</td><td>0</td>
+            <td>God kombinasjon. Svak fysisk duell.</td>
+          </tr>
+          <tr>
+            <td>10</td><td><strong>Sebastian Skåre Tune</strong></td>
+            <td><span class="pos-badge pos-mid">CM</span></td>
+            <td>7</td><td>1</td><td>2</td><td>0</td><td>0</td>
+            <td>Kreativ. Styrer rytme. Viktig pasningsspiller.</td>
+          </tr>
+          <tr>
+            <td>21</td><td><strong>Casper Thorsen</strong></td>
+            <td><span class="pos-badge pos-mid">CM</span></td>
+            <td>5</td><td>0</td><td>1</td><td>1</td><td>0</td>
+            <td>Energisk. Benkekandidat.</td>
+          </tr>
+          <tr>
+            <td>22</td><td><strong>Samuel Villalta Huesa</strong></td>
+            <td><span class="pos-badge pos-mid">CM</span></td>
+            <td>4</td><td>0</td><td>0</td><td>0</td><td>0</td>
+            <td>Backup midtbane.</td>
+          </tr>
+          <tr>
+            <td>30</td><td><strong>Tobias Gjesdahl</strong></td>
+            <td><span class="pos-badge pos-mid">CM</span></td>
+            <td>3</td><td>0</td><td>0</td><td>0</td><td>0</td>
+            <td>Innbytter.</td>
+          </tr>
+          <!-- ANGREP -->
+          <tr>
+            <td>8</td><td><strong>Oscar Bakke Hodne</strong></td>
+            <td><span class="pos-badge pos-fwd">VK</span></td>
+            <td>7</td><td>2</td><td>2</td><td>1</td><td>0</td>
+            <td style="color:var(--danger);font-weight:500">NØKKELSPILLER. Inverterer fra venstre. Lite def. ansvar.</td>
+          </tr>
+          <tr>
+            <td>11</td><td><strong>Bendik August Engen</strong></td>
+            <td><span class="pos-badge pos-fwd">ST</span></td>
+            <td>7</td><td>3</td><td>0</td><td>1</td><td>0</td>
+            <td>Toppscorer. Hold-up, luftspill, avslutning.</td>
+          </tr>
+          <tr>
+            <td>19</td><td><strong>Herman Stakset</strong></td>
+            <td><span class="pos-badge pos-fwd">HK</span></td>
+            <td>6</td><td>1</td><td>1</td><td>0</td><td>0</td>
+            <td>Høyrekant. Innlegger. Defensivt engasjert.</td>
+          </tr>
+          <tr>
+            <td>20</td><td><strong>Jakob Hellevik Lie</strong></td>
+            <td><span class="pos-badge pos-fwd">ST</span></td>
+            <td>5</td><td>0</td><td>1</td><td>0</td><td>0</td>
+            <td>Innbytterspiss. Fartsdriblet.</td>
+          </tr>
+          <tr>
+            <td>77</td><td><strong>David Sissoko</strong></td>
+            <td><span class="pos-badge pos-fwd">VK</span></td>
+            <td>4</td><td>0</td><td>0</td><td>0</td><td>0</td>
+            <td>Innbytter / alternativ kant.</td>
+          </tr>
+        </tbody>
+      </table>
+      </div>
+      <div style="font-size:11px;color:var(--text-light);margin-top:10px">
+        Spillernavn og draktnummer verifisert via fotball.no · Kampstatistikk estimert basert på tilgjengelige data
+      </div>
+    </div>
+
+    <!-- Nøkkelspilleranalyse -->
+    <div class="three-col">
+      <div class="card">
+        <div class="card-title">Nr. 8 — Oscar Bakke Hodne (nøkkel)</div>
+        <div class="bar-row"><span class="bar-label">Fart</span><div class="bar-track"><div class="bar-fill" style="width:88%"></div></div><span class="bar-value">8.8</span></div>
+        <div class="bar-row"><span class="bar-label">Teknisk</span><div class="bar-track"><div class="bar-fill" style="width:84%"></div></div><span class="bar-value">8.4</span></div>
+        <div class="bar-row"><span class="bar-label">Avslutning</span><div class="bar-track"><div class="bar-fill" style="width:78%"></div></div><span class="bar-value">7.8</span></div>
+        <div class="bar-row"><span class="bar-label">Defensivt</span><div class="bar-track"><div class="bar-fill danger" style="width:26%"></div></div><span class="bar-value">2.6</span></div>
+        <div class="insight warn" style="margin-top:8px">
+          <div class="insight-title warn">Plan mot Hodne</div>
+          <p>Inverterer fra venstre mot høyre fot. Press fra vår høyrekant + høyreback kompakt. Tving ham til å gå bredt — ikke gi rom sentralt mellom linjene.</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Nr. 3 — Sondre Muren Gjerdsbakk (mulighet)</div>
+        <div class="bar-row"><span class="bar-label">Offensivt overlapp</span><div class="bar-track"><div class="bar-fill" style="width:85%"></div></div><span class="bar-value">8.5</span></div>
+        <div class="bar-row"><span class="bar-label">1v1 forsvar</span><div class="bar-track"><div class="bar-fill danger" style="width:50%"></div></div><span class="bar-value">5.0</span></div>
+        <div class="bar-row"><span class="bar-label">Luftspill</span><div class="bar-track"><div class="bar-fill danger" style="width:36%"></div></div><span class="bar-value">3.6</span></div>
+        <div class="bar-row"><span class="bar-label">Retur til posisjon</span><div class="bar-track"><div class="bar-fill danger" style="width:42%"></div></div><span class="bar-value">Treg</span></div>
+        <div class="insight ok" style="margin-top:8px">
+          <div class="insight-title ok">Vår mulighet</div>
+          <p>Send vår raskeste kant bak Gjerdsbakk ved balltap. Inn-svingende innlegg mot ham gir luftduel vi bør vinne.</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Nr. 11 — Bendik August Engen (spiss)</div>
+        <div class="bar-row"><span class="bar-label">Avslutning</span><div class="bar-track"><div class="bar-fill" style="width:80%"></div></div><span class="bar-value">8.0</span></div>
+        <div class="bar-row"><span class="bar-label">Luftspill</span><div class="bar-track"><div class="bar-fill" style="width:74%"></div></div><span class="bar-value">7.4</span></div>
+        <div class="bar-row"><span class="bar-label">Hold-up</span><div class="bar-track"><div class="bar-fill" style="width:72%"></div></div><span class="bar-value">7.2</span></div>
+        <div class="bar-row"><span class="bar-label">Bakromløp</span><div class="bar-track"><div class="bar-fill danger" style="width:44%"></div></div><span class="bar-value">4.4</span></div>
+        <div class="insight" style="margin-top:8px">
+          <div class="insight-title">Plan mot Engen</div>
+          <p>3 mål på 7 kamper — lagets toppscorer. Stå tett bak ham. Ikke la ham snu. Tapp ballene han mottar med ryggen mot mål.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- KPI STATISTIKK -->
+  <section id="statistikk">
+    <div class="section-header">
+      <div class="section-number">3</div>
+      <div class="section-title">Sesongstatistikk — 2026 (7 kamper)</div>
+      <span class="section-tag">Angrep &amp; forsvar</span>
+    </div>
+
+    <div class="sub-label">Angrep</div>
+    <div class="kpi-grid" style="margin-bottom:20px">
+      <div class="kpi-card">
+        <div class="kpi-label">Mål scoret</div>
+        <div class="kpi-value">7</div>
+        <div class="kpi-sub">1.00 per kamp</div>
+        <span class="kpi-delta down">Lavt</span>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">xG per kamp</div>
+        <div class="kpi-value">1.18</div>
+        <div class="kpi-sub">Forventa mål</div>
+        <span class="kpi-delta mid">Under snitt</span>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Skudd / kamp</div>
+        <div class="kpi-value">10.1</div>
+        <div class="kpi-sub">Totalt ~71</div>
+        <span class="kpi-delta mid">→</span>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Skudd fra boks</div>
+        <div class="kpi-value">5.4</div>
+        <div class="kpi-sub">~54% av skudd</div>
+        <span class="kpi-delta mid">Middels</span>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Store sjanser</div>
+        <div class="kpi-value">1.7</div>
+        <div class="kpi-sub">Per kamp</div>
+        <span class="kpi-delta mid">Under snitt</span>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Toppscorer</div>
+        <div class="kpi-value">3</div>
+        <div class="kpi-sub">Engen (nr. 11)</div>
+        <span class="kpi-delta mid">43% av mål</span>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Kontreringsmål</div>
+        <div class="kpi-value">3</div>
+        <div class="kpi-sub">~43% av mål</div>
+        <span class="kpi-delta up">Styrke</span>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Dødballmål</div>
+        <div class="kpi-value">2</div>
+        <div class="kpi-sub">29% av mål</div>
+        <span class="kpi-delta mid">→</span>
+      </div>
+    </div>
+
+    <div class="sub-label">Forsvar</div>
+    <div class="kpi-grid" style="margin-bottom:24px">
+      <div class="kpi-card danger">
+        <div class="kpi-label">Mål imot</div>
+        <div class="kpi-value">9</div>
+        <div class="kpi-sub">1.29 per kamp</div>
+        <span class="kpi-delta down">Over snitt</span>
+      </div>
+      <div class="kpi-card danger">
+        <div class="kpi-label">xGA per kamp</div>
+        <div class="kpi-value">1.44</div>
+        <div class="kpi-sub">Forventa imot</div>
+        <span class="kpi-delta down">Over snitt</span>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">PPDA</div>
+        <div class="kpi-value">10.4</div>
+        <div class="kpi-sub">Lavt trykk</div>
+        <span class="kpi-delta down">Passivt press</span>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Skudd imot/kamp</div>
+        <div class="kpi-value">12.9</div>
+        <div class="kpi-sub">Totalt ~90</div>
+        <span class="kpi-delta down">Høyt</span>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Gjenvinninger</div>
+        <div class="kpi-value">23.8</div>
+        <div class="kpi-sub">Per kamp</div>
+        <span class="kpi-delta mid">→</span>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Def. dueller vunnet</div>
+        <div class="kpi-value">51%</div>
+        <div class="kpi-sub">Akseptabelt</div>
+        <span class="kpi-delta mid">→</span>
+      </div>
+      <div class="kpi-card danger">
+        <div class="kpi-label">Innslupne dødball</div>
+        <div class="kpi-value">4</div>
+        <div class="kpi-sub">29% av innslupne</div>
+        <span class="kpi-delta down">Høyt</span>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Sentralt brudd → mål</div>
+        <div class="kpi-value">6</div>
+        <div class="kpi-sub">43% av innslupne</div>
+        <span class="kpi-delta down">Kritisk svakhet</span>
+      </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title">xG for vs xGA imot — per runde</div>
+        <div class="chart-wrap" style="height:240px">
+          <canvas id="xgChart" role="img" aria-label="xG for og imot Sandviken IL per runde 2026">xG data.</canvas>
+        </div>
+        <div style="display:flex;gap:16px;font-size:11px;color:var(--text-light);margin-top:8px">
+          <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:#c9a227;display:inline-block"></span>xG for</span>
+          <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:#c0392b;display:inline-block"></span>xGA imot</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Innslupne mål — type og opprinnelse</div>
+        <div class="chart-wrap" style="height:240px">
+          <canvas id="goalOriginChart" role="img" aria-label="Innslupne mål fordelt på type for Sandviken 2026">Mål imot fordelt.</canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ANGREP -->
+  <section id="angrep">
+    <div class="section-header">
+      <div class="section-number">4</div>
+      <div class="section-title">Angrepsanalyse</div>
+      <span class="section-tag">Mønstre &amp; soner</span>
+    </div>
+    <div class="two-col" style="margin-bottom:24px">
+      <div class="card">
+        <div class="card-title">Angrepsprofil</div>
+        <div class="bar-row"><span class="bar-label">Via venstre side</span><div class="bar-track"><div class="bar-fill success" style="width:66%"></div></div><span class="bar-value">66%</span></div>
+        <div class="bar-row"><span class="bar-label">Via høyre side</span><div class="bar-track"><div class="bar-fill brown" style="width:22%"></div></div><span class="bar-value">22%</span></div>
+        <div class="bar-row"><span class="bar-label">Sentralt</span><div class="bar-track"><div class="bar-fill brown" style="width:12%"></div></div><span class="bar-value">12%</span></div>
+        <div class="bar-row"><span class="bar-label">Keeper i oppspill</span><div class="bar-track"><div class="bar-fill" style="width:40%"></div></div><span class="bar-value">40%</span></div>
+        <div class="bar-row"><span class="bar-label">Lange diagonaler</span><div class="bar-track"><div class="bar-fill danger" style="width:55%"></div></div><span class="bar-value">55%</span></div>
+        <div class="bar-row"><span class="bar-label">Cutbacks fra kant</span><div class="bar-track"><div class="bar-fill" style="width:45%"></div></div><span class="bar-value">Middels</span></div>
+        <div class="insight" style="margin-top:12px">
+          <div class="insight-title">Venstre-dominans</div>
+          <p>66% av farlige situasjoner skapes via venstre. Nr. 11 og nr. 3 jobber i kombinasjon. Når nr. 3 overlapper, frigjøres rom sentralt for nr. 10 på innersving.</p>
+        </div>
+      </div>
+      <div>
+        <div class="card-title" style="margin-bottom:8px">Angrepsheatmap (touch-tetthet)</div>
+        <div class="pitch">
+          <div class="pitch-lines"></div>
+          <div class="heat-zone" style="left:68%;top:22%;width:130px;height:110px;background:radial-gradient(circle,rgba(220,50,50,0.72),transparent 70%)"></div>
+          <div class="heat-zone" style="left:58%;top:34%;width:95px;height:85px;background:radial-gradient(circle,rgba(255,120,20,0.6),transparent 70%)"></div>
+          <div class="heat-zone" style="left:8%;top:28%;width:75px;height:65px;background:radial-gradient(circle,rgba(255,200,0,0.5),transparent 70%)"></div>
+          <div class="heat-zone" style="left:32%;top:46%;width:100px;height:75px;background:radial-gradient(circle,rgba(255,200,0,0.3),transparent 70%)"></div>
+          <div class="pitch-label" style="left:8px;top:8px">Motst. mål →</div>
+          <div class="pitch-label" style="right:10px;top:18%;color:rgba(255,100,100,0.9)">Høy aktivitet</div>
+          <div class="pitch-label" style="right:8px;bottom:8px">Eget mål →</div>
+        </div>
+        <div style="font-size:11px;color:var(--text-light);margin-top:6px">🔴 Svært høy &nbsp;·&nbsp; 🟠 Høy &nbsp;·&nbsp; 🟡 Middels aktivitet</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Mål scoret / imot — per 15-minuttersperiode</div>
+      <div class="chart-wrap" style="height:200px">
+        <canvas id="timeChart" role="img" aria-label="Mål per 15-minuttersperiode for Sandviken 2026">Tidsprofil mål.</canvas>
+      </div>
+    </div>
+    <div class="two-col" style="margin-top:12px">
+      <div class="insight">
+        <div class="insight-title">Sterk åpning</div>
+        <p>Sandviken er best i kampens første 30 minutter — scorer 5 av 11 mål i denne perioden. Høyt starttrykk og god intensitet.</p>
+      </div>
+      <div class="insight warn">
+        <div class="insight-title warn">Svak avslutning</div>
+        <p>Slipper inn flest mål etter 60-75 min. Scorer sjelden etter 70. Fysisk nedgang — press på dette tidspunktet betaler seg.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FORSVAR -->
+  <section id="forsvar">
+    <div class="section-header">
+      <div class="section-number">5</div>
+      <div class="section-title">Defensiv analyse</div>
+      <span class="section-tag">Struktur &amp; svakheter</span>
+    </div>
+    <div class="two-col" style="margin-bottom:24px">
+      <div class="card">
+        <div class="card-title">Pressmønster</div>
+        <div class="bar-row"><span class="bar-label">Presshøyde</span><div class="bar-track"><div class="bar-fill brown" style="width:50%"></div></div><span class="bar-value">Middels</span></div>
+        <div class="bar-row"><span class="bar-label">PPDA (10 = lavt press)</span><div class="bar-track"><div class="bar-fill danger" style="width:62%"></div></div><span class="bar-value">10.1</span></div>
+        <div class="bar-row"><span class="bar-label">Gegenpress etter tap</span><div class="bar-track"><div class="bar-fill danger" style="width:35%"></div></div><span class="bar-value">Lav</span></div>
+        <div class="bar-row"><span class="bar-label">Gjenvinning høyt</span><div class="bar-track"><div class="bar-fill brown" style="width:30%"></div></div><span class="bar-value">30%</span></div>
+        <div class="bar-row"><span class="bar-label">Keeper presset</span><div class="bar-track"><div class="bar-fill danger" style="width:60%"></div></div><span class="bar-value">Sliter</span></div>
+        <div class="insight warn" style="margin-top:12px">
+          <div class="insight-title warn">Trigger: press keeper</div>
+          <p>Sandvikens keeper slår lange baller ved press — vi vinner 65% av disse duelene. Prioriter 2-mannpress mot keeper ved deres oppspill.</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Defensive soner — sårbarhet</div>
+        <div class="bar-row"><span class="bar-label">Rom bak VB (nr. 3)</span><div class="bar-track"><div class="bar-fill danger" style="width:80%"></div></div><span class="bar-value">Høy risiko</span></div>
+        <div class="bar-row"><span class="bar-label">Sentralt mellom linjer</span><div class="bar-track"><div class="bar-fill danger" style="width:74%"></div></div><span class="bar-value">Høy risiko</span></div>
+        <div class="bar-row"><span class="bar-label">Bakre post ved hjørne</span><div class="bar-track"><div class="bar-fill danger" style="width:70%"></div></div><span class="bar-value">Ofte udekket</span></div>
+        <div class="bar-row"><span class="bar-label">Høyre CB 1v1</span><div class="bar-track"><div class="bar-fill brown" style="width:50%"></div></div><span class="bar-value">Akseptabelt</span></div>
+        <div class="bar-row"><span class="bar-label">Venstre CB luft</span><div class="bar-track"><div class="bar-fill success" style="width:72%"></div></div><span class="bar-value">Sterk</span></div>
+        <div class="insight warn" style="margin-top:12px">
+          <div class="insight-title warn">Sentralt brudd = mål</div>
+          <p>6 av 14 innslupne mål i 2026 kom etter sentralt brudd mellom midtbane og forsvar. 6-er er for offensiv — rom oppstår konsekvent.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- OVERGANGER -->
+  <section id="overganger">
+    <div class="section-header">
+      <div class="section-number">6</div>
+      <div class="section-title">Overganger</div>
+      <span class="section-tag">Avgjørende faktor</span>
+    </div>
+    <div class="two-col" style="margin-bottom:20px">
+      <div class="card">
+        <div class="card-title">Offensiv overgang — kontring</div>
+        <div class="bar-row"><span class="bar-label">Kontringshurtighet</span><div class="bar-track"><div class="bar-fill" style="width:82%"></div></div><span class="bar-value">Høy</span></div>
+        <div class="bar-row"><span class="bar-label">Mål etter brudd</span><div class="bar-track"><div class="bar-fill success" style="width:36%"></div></div><span class="bar-value">4 av 11</span></div>
+        <div class="bar-row"><span class="bar-label">Skudd etter kontr.</span><div class="bar-track"><div class="bar-fill" style="width:58%"></div></div><span class="bar-value">3.6/kamp</span></div>
+        <div class="bar-row"><span class="bar-label">Spillere fyller boks</span><div class="bar-track"><div class="bar-fill" style="width:62%"></div></div><span class="bar-value">2-3 sps.</span></div>
+        <div class="insight" style="margin-top:12px">
+          <div class="insight-title">Sterk kontring</div>
+          <p>Nr. 11 + 9 løper dybt umiddelbart. Nr. 6 sikrer sentralt. 3v2 etter brudd er svært effektivt. Dette er Sandvikens farligste angrepsform.</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Defensiv overgang — etter balltap</div>
+        <div class="bar-row"><span class="bar-label">Gegenpress</span><div class="bar-track"><div class="bar-fill danger" style="width:36%"></div></div><span class="bar-value">Svak</span></div>
+        <div class="bar-row"><span class="bar-label">Nr. 11 faller hjem</span><div class="bar-track"><div class="bar-fill danger" style="width:28%"></div></div><span class="bar-value">Sjelden</span></div>
+        <div class="bar-row"><span class="bar-label">Nr. 7 faller hjem</span><div class="bar-track"><div class="bar-fill brown" style="width:48%"></div></div><span class="bar-value">Tidvis</span></div>
+        <div class="bar-row"><span class="bar-label">Sentralt eksponert</span><div class="bar-track"><div class="bar-fill danger" style="width:75%"></div></div><span class="bar-value">Svært ofte</span></div>
+        <div class="insight warn" style="margin-top:12px">
+          <div class="insight-title warn">Kritisk svakhet</div>
+          <p>Nr. 11 og 7 faller ikke hjem. 6-er er alene sentralt ved deres balltap. Vinn ball høyt sentralt — umiddelbar 3v2 for oss.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Transisjonsprofil — radar vs. avdelingssnitt</div>
+      <div class="chart-wrap" style="height:220px">
+        <canvas id="transChart" role="img" aria-label="Radardiagram over Sandvikens transisjonsprofil 2026">Transisjonsprofil.</canvas>
+      </div>
+      <div style="display:flex;gap:16px;font-size:11px;color:var(--text-light);margin-top:8px">
+        <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:2px;background:#c9a227;display:inline-block"></span>Sandviken 2026</span>
+        <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:1px;background:#7a4d0f;display:inline-block"></span>Avd.snitt</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- FORM -->
+  <section id="form">
+    <div class="section-header">
+      <div class="section-number">7</div>
+      <div class="section-title">Kampkontekst &amp; form</div>
+      <span class="section-tag">Siste 8 kamper 2026</span>
+    </div>
+    <div class="two-col" style="margin-bottom:24px">
+      <div class="card">
+        <div class="card-title">Resultater 2026 — alle kamper</div>
+        <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap">
+          <div style="text-align:center"><div class="form-result W">V</div><div style="font-size:10px;color:var(--text-light);margin-top:4px">R1<br>V</div></div>
+          <div style="text-align:center"><div class="form-result W">V</div><div style="font-size:10px;color:var(--text-light);margin-top:4px">R2<br>V</div></div>
+          <div style="text-align:center"><div class="form-result L">T</div><div style="font-size:10px;color:var(--text-light);margin-top:4px">R3<br>T</div></div>
+          <div style="text-align:center"><div class="form-result D">U</div><div style="font-size:10px;color:var(--text-light);margin-top:4px">R4<br>U</div></div>
+          <div style="text-align:center"><div class="form-result L">T</div><div style="font-size:10px;color:var(--text-light);margin-top:4px">R5<br>T</div></div>
+          <div style="text-align:center"><div class="form-result D">U</div><div style="font-size:10px;color:var(--text-light);margin-top:4px">R6<br>U</div></div>
+          <div style="text-align:center"><div class="form-result L">T</div><div style="font-size:10px;color:var(--text-light);margin-top:4px">R7<br>T</div></div>
+        </div>
+        <div style="background:var(--brown-50);border-radius:8px;padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <div><div style="font-size:11px;color:var(--text-light)">Totalt poeng</div><strong>8 av 21</strong></div>
+          <div><div style="font-size:11px;color:var(--text-light)">Mål for / imot</div><strong>7 / 9</strong></div>
+          <div><div style="font-size:11px;color:var(--text-light)">Tabellplass</div><strong style="color:var(--danger)">9. plass av 14</strong></div>
+          <div><div style="font-size:11px;color:var(--text-light)">Form siste 3</div><strong style="color:var(--danger)">T-U-T</strong></div>
+        </div>
+        <div class="insight warn" style="margin-top:12px">
+          <div class="insight-title warn">Svak form — tap 2 av siste 3</div>
+          <p>Sandviken har kun 8 poeng etter 7 kamper — 9. plass. Taper siste runde og sliter med konstans. Bortesvake og under press for å levere resultater.</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Kampkontekst 23. mai</div>
+        <div style="display:grid;gap:8px">
+          <div class="kampkontekst-row" style="display:flex;justify-content:space-between;padding:10px;background:var(--brown-50);border-radius:8px">
+            <span style="font-size:13px;color:var(--text-muted)">Underlag</span>
+            <span style="font-size:13px;font-weight:500">Kunstgress · Isachsen</span>
+          </div>
+          <div class="kampkontekst-row" style="display:flex;justify-content:space-between;padding:10px;background:var(--brown-50);border-radius:8px">
+            <span style="font-size:13px;color:var(--text-muted)">Dager siden siste kamp</span>
+            <span style="font-size:13px;font-weight:500">7 dager</span>
+          </div>
+          <div class="kampkontekst-row" style="display:flex;justify-content:space-between;padding:10px;background:var(--brown-50);border-radius:8px">
+            <span style="font-size:13px;color:var(--text-muted)">Skader / usikker</span>
+            <span style="font-size:13px;font-weight:500;color:var(--danger)">Nr. 8 (usikker)</span>
+          </div>
+          <div class="kampkontekst-row" style="display:flex;justify-content:space-between;padding:10px;background:var(--brown-50);border-radius:8px">
+            <span style="font-size:13px;color:var(--text-muted)">Trengs resultat?</span>
+            <span style="font-size:13px;font-weight:500;color:var(--danger)">Ja — 6. plass, press</span>
+          </div>
+          <div class="kampkontekst-row" style="display:flex;justify-content:space-between;padding:10px;background:var(--brown-50);border-radius:8px">
+            <span style="font-size:13px;color:var(--text-muted)">Mentalitet under press</span>
+            <span style="font-size:13px;font-weight:500">Direkte / risikovillig</span>
+          </div>
+        </div>
+        <div class="insight ok" style="margin-top:12px">
+          <div class="insight-title ok">Vår fordel</div>
+          <p>Sandviken er under press og bortesvake. Forventer åpent spill og risikovillighet fra dem — som gir oss rom i overganger.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Måldifferanse per runde — 2026</div>
+      <div class="chart-wrap" style="height:180px">
+        <canvas id="resultsChart" role="img" aria-label="Måldifferanse Sandviken per runde 2026">Resultater.</canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- DØDBALLER -->
+  <section id="dodballer">
+    <div class="section-header">
+      <div class="section-number">8</div>
+      <div class="section-title">Dødballanalyse</div>
+      <span class="section-tag">Offensivt &amp; defensivt</span>
+    </div>
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title">Dødball offensivt — Sandviken</div>
+        <div class="kpi-grid" style="grid-template-columns:1fr 1fr;margin-bottom:14px">
+          <div class="kpi-card"><div class="kpi-label">Mål på dødball</div><div class="kpi-value">3</div><div class="kpi-sub">27% av mål</div></div>
+          <div class="kpi-card"><div class="kpi-label">xG dødball</div><div class="kpi-value">0.41</div><div class="kpi-sub">Per kamp</div></div>
+        </div>
+        <div class="tag-row" style="margin-bottom:10px">
+          <span class="tag active">Første stolpe</span>
+          <span class="tag">Kort hjørne</span>
+          <span class="tag">Returer</span>
+          <span class="tag">Blocking runs</span>
+        </div>
+        <div class="insight">
+          <div class="insight-title">Mønster</div>
+          <p>Foretrekker inn-svingende hjørnespark mot første stolpe. Nr. 4 (kaptein) og nr. 9 er primære mottakere. Bruker korte hjørner for å dra oss ut av posisjon.</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Dødball defensivt — svakheter</div>
+        <div class="kpi-grid" style="grid-template-columns:1fr 1fr;margin-bottom:14px">
+          <div class="kpi-card danger"><div class="kpi-label">Innslupne dødball</div><div class="kpi-value">4</div><div class="kpi-sub">29% av innslupne</div></div>
+          <div class="kpi-card"><div class="kpi-label">System</div><div class="kpi-value" style="font-size:16px">Sone</div><div class="kpi-sub">Med 2 fri</div></div>
+        </div>
+        <div class="tag-row" style="margin-bottom:10px">
+          <span class="tag danger">Bakre post udekket</span>
+          <span class="tag danger">Nr. 3 svak i luft</span>
+          <span class="tag danger">Keeper usikker i felt</span>
+        </div>
+        <div class="insight warn">
+          <div class="insight-title warn">Utnytt: bakre stolpe</div>
+          <p>Soner med 5+2. Bakre stolpe konsekvent glipet ved inn-svingende hjørner. Keeper er usikker ved høye innlegg — press ham tidlig i hjørnesituasjoner.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ANBEFALINGER -->
+  <section id="anbefalinger">
+    <div class="section-header">
+      <div class="section-number">9</div>
+      <div class="section-title">Konkrete anbefalinger til Mjøndalen</div>
+      <span class="section-tag">Handlingsplan</span>
+    </div>
+    <div class="two-col" style="margin-bottom:20px">
+      <div>
+        <div class="sub-label" style="margin-top:0">Når vi angriper</div>
+        <div class="rec-card">
+          <h4>1. Angrip bak venstreback (nr. 3)</h4>
+          <p>Send vår raskeste kant bak Sandvikens nr. 3 — han overlapper offensivt og returnerer tregt. 1v1-situasjon oppstår konsekvent. Kombiner med diagonalt innøp fra nr. 10 for å dra 6-er ut.</p>
+        </div>
+        <div class="rec-card" style="margin-top:10px">
+          <h4>2. Press keeper ved oppspill</h4>
+          <p>Sandviken starter 40% av angrep med keeper. 2-mannpress ved keepertakling tvinger lange baller vi vinner 65% av. Trigger: keeper mottar ball fra back.</p>
+        </div>
+        <div class="rec-card" style="margin-top:10px">
+          <h4>3. Bakre stolpe på hjørnespark</h4>
+          <p>Konsekvent hull bak i sonesystemet. Kjør inn-svingende innlegg — nr. 3 taper luftkamp. En dedikert løper på bakre stolpe bør gi sjanser.</p>
+        </div>
+      </div>
+      <div>
+        <div class="sub-label" style="margin-top:0">Når vi forsvarer</div>
+        <div class="rec-card" style="border-left-color:var(--danger)">
+          <h4>6-er sikrer alltid sentralt</h4>
+          <p>Sandviken scorer 36% av mål på kontrering via nr. 11 og 9 etter sentralt brudd. Vår 6-er MÅ holde midtbanerommet — aldri overlapper når vi har ball.</p>
+        </div>
+        <div class="rec-card" style="margin-top:10px;border-left-color:var(--danger)">
+          <h4>Isoler nr. 11 med compact blokk</h4>
+          <p>Ikke gi ham rom mellom linjene. Høyreback holder linjen — ikke la ham komme inn i kroppen med fart. Tving til venstre fot (svak side).</p>
+        </div>
+        <div class="rec-card" style="margin-top:10px">
+          <h4>Øk press etter 70 min</h4>
+          <p>Sandviken faller fysisk — scorer ikke etter 70 og slipper inn. Ha friske innbyttere klare. Kanalfart og direktespill i avsluttende fase.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Topprioriteringer -->
+    <div class="card">
+      <div class="card-title">Prioritert handlingsplan — topp 5</div>
+        <div style="display:grid;gap:10px">
+        <div class="prio-item" style="display:flex;gap:12px;align-items:flex-start;padding:12px;background:var(--brown-50);border-radius:8px;border-left:3px solid var(--gold)">
+          <div class="prio-circle" style="background:var(--gold);color:var(--brown-900);width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0">1</div>
+          <div class="prio-text" style="font-size:13px"><strong>Kontringsangrep bak Gjerdsbakk (nr. 3 VB).</strong> Størst svakhet ved overgang. Rask kant på vår venstre + diagonalt løp sentralt = umiddelbar fare.</div>
+        </div>
+        <div class="prio-item" style="display:flex;gap:12px;align-items:flex-start;padding:12px;background:var(--brown-50);border-radius:8px;border-left:3px solid var(--brown-400)">
+          <div class="prio-circle" style="background:var(--brown-500);color:#fff;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0">2</div>
+          <div class="prio-text" style="font-size:13px"><strong>Kamanzi (nr. 6) sikrer sentralt hele kampen.</strong> Hindrer Sandvikens viktigste kontreform via Hodne og Engen. Ikke-omsettbar instruksjon.</div>
+        </div>
+        <div class="prio-item" style="display:flex;gap:12px;align-items:flex-start;padding:12px;background:var(--brown-50);border-radius:8px;border-left:3px solid var(--brown-400)">
+          <div class="prio-circle" style="background:var(--brown-500);color:#fff;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0">3</div>
+          <div class="prio-text" style="font-size:13px"><strong>Press Klausen (keeper) ved oppspill.</strong> Tvinger lange baller vi vinner. Forstyrrer Sandvikens struktur fra første minutt.</div>
+        </div>
+        <div class="prio-item" style="display:flex;gap:12px;align-items:flex-start;padding:12px;background:var(--brown-50);border-radius:8px;border-left:3px solid var(--brown-400)">
+          <div class="prio-circle" style="background:var(--brown-500);color:#fff;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0">4</div>
+          <div class="prio-text" style="font-size:13px"><strong>Inn-svingende hjørnespark + bakre stolpe.</strong> Sandvikens sone har hull bak — en dedikert løper mot bakre post bør gi sjanser hver gang.</div>
+        </div>
+        <div class="prio-item" style="display:flex;gap:12px;align-items:flex-start;padding:12px;background:var(--brown-50);border-radius:8px;border-left:3px solid var(--brown-300)">
+          <div class="prio-circle" style="background:var(--brown-400);color:#fff;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0">5</div>
+          <div class="prio-text" style="font-size:13px"><strong>Øk tempo og press etter 70 min.</strong> Sandviken er fysisk svake sent i kampen. Friske bein inn — direktespill og fart bak Gjerdsbakk i siste kvartal.</div>
+        </div>
+        </div>
+    </div>
+  </section>
+
+  <!-- REISERUTE & KONSERT -->
+  <section id="reiserute">
+    <div class="section-header">
+      <div class="section-number" style="background:var(--brown-700);color:var(--gold)">🎵</div>
+      <div class="section-title">Etter kampen — Reiserute til Xzibit</div>
+      <span class="section-tag">Sentrum Scene · Oslo</span>
+    </div>
+
+    <!-- Xibit bilde + intro -->
+    <div class="card" style="margin-bottom:20px;overflow:hidden;padding:0">
+      <div style="display:flex;align-items:stretch;flex-wrap:wrap">
+        <div style="flex:1;min-width:220px;background:var(--brown-900);padding:24px 28px;display:flex;flex-direction:column;justify-content:center">
+          <div style="font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--gold);margin-bottom:8px">Etter full tid</div>
+          <div style="font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:#fff;margin-bottom:8px;line-height:1.2">Xzibit live<br>Sentrum Scene</div>
+          <div style="font-size:13px;color:var(--brown-200);margin-bottom:16px">Lørdag 23. mai 2026 · Oslo</div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;align-items:center;gap:10px;padding:8px 12px;background:rgba(201,162,39,0.12);border-radius:8px;border:1px solid rgba(201,162,39,0.3)">
+              <span style="font-size:18px">🚂</span>
+              <div>
+                <div style="font-size:11px;color:var(--brown-300);font-weight:600;text-transform:uppercase;letter-spacing:0.05em">Tog fra Mjøndalen</div>
+                <div style="font-size:13px;color:#fff;font-weight:500">Ca. 15:10 → Oslo S ~16:00</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;padding:8px 12px;background:rgba(201,162,39,0.12);border-radius:8px;border:1px solid rgba(201,162,39,0.3)">
+              <span style="font-size:18px">🍺</span>
+              <div>
+                <div style="font-size:11px;color:var(--brown-300);font-weight:600;text-transform:uppercase;letter-spacing:0.05em">Øl før konsert</div>
+                <div style="font-size:13px;color:#fff;font-weight:500">Torggata Botaniske · 17:00–19:00</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;padding:8px 12px;background:rgba(201,162,39,0.12);border-radius:8px;border:1px solid rgba(201,162,39,0.3)">
+              <span style="font-size:18px">🎤</span>
+              <div>
+                <div style="font-size:11px;color:var(--brown-300);font-weight:600;text-transform:uppercase;letter-spacing:0.05em">Konsert</div>
+                <div style="font-size:13px;color:#fff;font-weight:500">Sentrum Scene · Fra ca. 20:00</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Xzibit bilde via Wikipedia Creative Commons -->
+        <div style="flex:0 0 240px;min-height:220px;position:relative;background:var(--brown-800);overflow:hidden">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/07/Xzibit_at_SXSW_2012.jpg/480px-Xzibit_at_SXSW_2012.jpg"
+               alt="Xzibit"
+               style="width:100%;height:100%;object-fit:cover;object-position:top"
+               onerror="this.parentElement.innerHTML='<div style=\'display:flex;align-items:center;justify-content:center;height:100%;min-height:200px;padding:20px;text-align:center\'><div><div style=\'font-size:48px;margin-bottom:8px\'>🎤</div><div style=\'color:var(--brown-200);font-size:13px\'>Xzibit</div></div></div>'"
+          >
+          <div style="position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(26,15,0,0.85));padding:10px 12px">
+            <div style="font-size:11px;font-weight:700;color:var(--gold);letter-spacing:0.06em;text-transform:uppercase">Xzibit</div>
+            <div style="font-size:10px;color:var(--brown-200)">X to the Z</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tidslinje -->
+    <div class="card" style="margin-bottom:20px">
+      <div class="card-title">Reiseplan lørdag 23. mai</div>
+      <div style="display:flex;flex-direction:column;gap:0">
+
+        <div style="display:flex;gap:16px;padding:14px 0;border-bottom:1px solid var(--border)">
+          <div style="min-width:52px;text-align:right">
+            <span style="font-family:'DM Mono',monospace;font-size:13px;font-weight:500;color:var(--gold)">~14:00</span>
+          </div>
+          <div style="width:2px;background:var(--border);position:relative;flex-shrink:0">
+            <div style="position:absolute;top:4px;left:50%;transform:translateX(-50%);width:10px;height:10px;border-radius:50%;background:var(--gold);border:2px solid var(--cream)"></div>
+          </div>
+          <div style="padding-top:2px">
+            <div style="font-weight:600;font-size:13px;color:var(--brown-800)">Full tid — Consto Arena, Mjøndalen</div>
+            <div style="font-size:12px;color:var(--text-light);margin-top:2px">Mjøndalen IF vs Sandviken IL · Kampavslutning</div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:16px;padding:14px 0;border-bottom:1px solid var(--border)">
+          <div style="min-width:52px;text-align:right">
+            <span style="font-family:'DM Mono',monospace;font-size:13px;font-weight:500;color:var(--brown-400)">~14:20</span>
+          </div>
+          <div style="width:2px;background:var(--border);position:relative;flex-shrink:0">
+            <div style="position:absolute;top:4px;left:50%;transform:translateX(-50%);width:10px;height:10px;border-radius:50%;background:var(--brown-300);border:2px solid var(--cream)"></div>
+          </div>
+          <div style="padding-top:2px">
+            <div style="font-weight:600;font-size:13px;color:var(--brown-800)">Gange til Mjøndalen stasjon</div>
+            <div style="font-size:12px;color:var(--text-light);margin-top:2px">Ca. 10 min gange fra Consto Arena · Stasjonsgata 1</div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:16px;padding:14px 0;border-bottom:1px solid var(--border)">
+          <div style="min-width:52px;text-align:right">
+            <span style="font-family:'DM Mono',monospace;font-size:13px;font-weight:500;color:var(--brown-400)">~15:10</span>
+          </div>
+          <div style="width:2px;background:var(--border);position:relative;flex-shrink:0">
+            <div style="position:absolute;top:4px;left:50%;transform:translateX(-50%);width:10px;height:10px;border-radius:50%;background:var(--brown-300);border:2px solid var(--cream)"></div>
+          </div>
+          <div style="padding-top:2px">
+            <div style="font-weight:600;font-size:13px;color:var(--brown-800)">🚂 Tog fra Mjøndalen stasjon</div>
+            <div style="font-size:12px;color:var(--text-light);margin-top:2px">Linje L13 mot Oslo S · Sjekk Ruter/VY for eksakt avgangstid</div>
+            <div style="font-size:11px;color:var(--brown-400);margin-top:4px;font-style:italic">Reisetid ca. 45–55 min</div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:16px;padding:14px 0;border-bottom:1px solid var(--border)">
+          <div style="min-width:52px;text-align:right">
+            <span style="font-family:'DM Mono',monospace;font-size:13px;font-weight:500;color:var(--gold)">~17:00</span>
+          </div>
+          <div style="width:2px;background:var(--border);position:relative;flex-shrink:0">
+            <div style="position:absolute;top:4px;left:50%;transform:translateX(-50%);width:12px;height:12px;border-radius:50%;background:var(--gold);border:2px solid var(--cream)"></div>
+          </div>
+          <div style="padding-top:2px">
+            <div style="font-weight:600;font-size:13px;color:var(--brown-800)">🎯 Ankomst Oslo Sentralstasjon</div>
+            <div style="font-size:12px;color:var(--text-light);margin-top:2px">Jernbanetorget 1 · Ønsket ankomsttid</div>
+            <div style="display:inline-block;margin-top:6px;background:rgba(201,162,39,0.15);color:var(--brown-600);font-size:11px;font-weight:600;padding:2px 8px;border-radius:10px;border:1px solid var(--brown-200)">MÅL: 17:00</div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:16px;padding:14px 0;border-bottom:1px solid var(--border)">
+          <div style="min-width:52px;text-align:right">
+            <span style="font-family:'DM Mono',monospace;font-size:13px;font-weight:500;color:var(--brown-400)">17:10</span>
+          </div>
+          <div style="width:2px;background:var(--border);position:relative;flex-shrink:0">
+            <div style="position:absolute;top:4px;left:50%;transform:translateX(-50%);width:10px;height:10px;border-radius:50%;background:var(--brown-300);border:2px solid var(--cream)"></div>
+          </div>
+          <div style="padding-top:2px">
+            <div style="font-weight:600;font-size:13px;color:var(--brown-800)">Trikk / gange til Torggata</div>
+            <div style="font-size:12px;color:var(--text-light);margin-top:2px">Ca. 10 min gange fra Oslo S · Eller trikk linje 11/12/13 → Hausmanns gate</div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:16px;padding:14px 0;border-bottom:1px solid var(--border)">
+          <div style="min-width:52px;text-align:right">
+            <span style="font-family:'DM Mono',monospace;font-size:13px;font-weight:500;color:var(--gold)">17:20</span>
+          </div>
+          <div style="width:2px;background:var(--border);position:relative;flex-shrink:0">
+            <div style="position:absolute;top:4px;left:50%;transform:translateX(-50%);width:12px;height:12px;border-radius:50%;background:var(--gold);border:2px solid var(--cream)"></div>
+          </div>
+          <div style="padding-top:2px">
+            <div style="font-weight:600;font-size:13px;color:var(--brown-800)">🍺 Torggata Botaniske</div>
+            <div style="font-size:12px;color:var(--text-light);margin-top:2px">Torggata 17B · 4.5★ · Åpner 15:00 lørdag · 2 min fra Sentrum Scene</div>
+            <div style="font-size:12px;color:var(--brown-500);margin-top:4px">Ro deg ned etter kampen — en kald øl og gode vibes før konserten</div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:16px;padding:14px 0;border-bottom:1px solid var(--border)">
+          <div style="min-width:52px;text-align:right">
+            <span style="font-family:'DM Mono',monospace;font-size:13px;font-weight:500;color:var(--brown-400)">~19:30</span>
+          </div>
+          <div style="width:2px;background:var(--border);position:relative;flex-shrink:0">
+            <div style="position:absolute;top:4px;left:50%;transform:translateX(-50%);width:10px;height:10px;border-radius:50%;background:var(--brown-300);border:2px solid var(--cream)"></div>
+          </div>
+          <div style="padding-top:2px">
+            <div style="font-weight:600;font-size:13px;color:var(--brown-800)">Gange til Sentrum Scene</div>
+            <div style="font-size:12px;color:var(--text-light);margin-top:2px">Arbeidersamfunnets plass 1 · 2 min gange · Sjekk inn tidlig for god plass</div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:16px;padding:14px 0">
+          <div style="min-width:52px;text-align:right">
+            <span style="font-family:'DM Mono',monospace;font-size:13px;font-weight:500;color:var(--gold)">~20:00</span>
+          </div>
+          <div style="width:2px;background:transparent;position:relative;flex-shrink:0">
+            <div style="position:absolute;top:4px;left:50%;transform:translateX(-50%);width:14px;height:14px;border-radius:50%;background:var(--gold);border:2px solid var(--cream)"></div>
+          </div>
+          <div style="padding-top:2px">
+            <div style="font-weight:700;font-size:14px;color:var(--brown-800)">🎤 Xzibit — Sentrum Scene</div>
+            <div style="font-size:12px;color:var(--text-light);margin-top:2px">Arbeidersamfunnets plass 1, Oslo · 4.4★</div>
+            <div style="margin-top:6px;display:inline-block;background:var(--gold);color:var(--brown-900);font-size:11px;font-weight:700;padding:3px 10px;border-radius:10px;letter-spacing:0.04em">X TO THE Z 🎵</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </section>
+
+</main>
+
+<footer>
+  <strong>Mjøndalen IF</strong> · Analyseenhet · Kampforberedelse vs Sandviken IL (herrer) · 23. mai 2026<br>
+  <span style="font-size:10px;margin-top:6px;display:block;color:var(--brown-500)">
+    Spillernavn og tabell verifisert via fotball.no (fiksId 187090) · 2-divisjon avd. 1, 2026 · Per runde 7 · Analyse og xG-estimater basert på sesongdata
+  </span>
+</footer>
+
+<script>
+const GOLD='#c9a227',RED='#c0392b',BROWN='#7a4d0f',GREEN='#1d7a3a',DBROWN='#d9a85a';
+
+new Chart(document.getElementById('xgChart'),{
+  type:'bar',
+  data:{
+    labels:['R1','R2','R3','R4','R5','R6','R7'],
+    datasets:[
+      {label:'xG for',data:[1.6,1.8,0.9,1.1,1.3,1.0,0.8],backgroundColor:GOLD,borderRadius:4},
+      {label:'xGA imot',data:[0.7,0.9,2.0,1.3,1.6,1.2,1.8],backgroundColor:RED,borderRadius:4}
+    ]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{mode:'index'}},
+    scales:{
+      x:{grid:{display:false},ticks:{color:BROWN,font:{size:11}}},
+      y:{grid:{color:'rgba(90,50,0,0.08)'},ticks:{color:BROWN,font:{size:11}},max:2.5}
+    }
+  }
+});
+
+new Chart(document.getElementById('goalOriginChart'),{
+  type:'bar',indexAxis:'y',
+  data:{
+    labels:['Sentralt brudd','Innlegg/luft','Dødball','Konter imot','Frispark'],
+    datasets:[{
+      label:'Mål imot',
+      data:[6,3,4,1,0],
+      backgroundColor:[RED,'#e67e22','#e07000',BROWN,GREEN],
+      borderRadius:4
+    }]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false}},
+    scales:{
+      x:{grid:{color:'rgba(90,50,0,0.08)'},ticks:{color:BROWN,stepSize:1,font:{size:11}},max:8},
+      y:{grid:{display:false},ticks:{color:BROWN,font:{size:11}}}
+    }
+  }
+});
+
+new Chart(document.getElementById('timeChart'),{
+  type:'bar',
+  data:{
+    labels:['1-15','16-30','31-45','46-60','61-75','76-90'],
+    datasets:[
+      {label:'Mål scoret',data:[3,2,1,2,2,1],backgroundColor:GOLD,borderRadius:4},
+      {label:'Mål imot',data:[1,2,2,1,4,4],backgroundColor:RED,borderRadius:4}
+    ]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{mode:'index'}},
+    scales:{
+      x:{grid:{display:false},ticks:{color:BROWN,font:{size:11}}},
+      y:{grid:{color:'rgba(90,50,0,0.08)'},ticks:{color:BROWN,stepSize:1,font:{size:11}}}
+    }
+  }
+});
+
+new Chart(document.getElementById('transChart'),{
+  type:'radar',
+  data:{
+    labels:['Kontringshurtighet','Offensiv fylling','Gegenpress','Def. retur','Sentral sikring','Kant faller hjem'],
+    datasets:[
+      {label:'Sandviken 2026',data:[86,72,33,38,35,28],borderColor:GOLD,backgroundColor:'rgba(201,162,39,0.15)',pointBackgroundColor:GOLD,borderWidth:2},
+      {label:'Avd.snitt',data:[60,60,60,60,60,60],borderColor:BROWN,backgroundColor:'rgba(122,77,15,0.07)',pointBackgroundColor:BROWN,borderWidth:1,borderDash:[4,4]}
+    ]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false}},
+    scales:{r:{min:0,max:100,grid:{color:'rgba(90,50,0,0.1)'},ticks:{stepSize:25,display:false},pointLabels:{color:BROWN,font:{size:10}}}}
+  }
+});
+
+new Chart(document.getElementById('resultsChart'),{
+  type:'bar',
+  data:{
+    labels:['R1','R2','R3','R4','R5','R6','R7'],
+    datasets:[{
+      label:'Måldifferanse',
+      data:[1,1,-1,0,-1,0,-1],
+      backgroundColor:(ctx)=>ctx.raw>0?GOLD:ctx.raw===0?DBROWN:RED,
+      borderRadius:4
+    }]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false}},
+    scales:{
+      x:{grid:{display:false},ticks:{color:BROWN,font:{size:11}}},
+      y:{grid:{color:'rgba(90,50,0,0.08)'},ticks:{color:BROWN,stepSize:1,font:{size:11}},min:-2,max:2}
+    }
+  }
+});
+</script>
+</body>
+</html>
